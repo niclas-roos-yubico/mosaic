@@ -1,6 +1,6 @@
 package functionset
 
-// Source: https://github.com/duckdb/duckdb-sqlite/tree/f79b1db7d7730b18d0f8400d3650ffa6b45168d8
+// Source: https://github.com/duckdb/duckdb-sqlite/tree/ce0987fda4f6393231c6783ee32f72ab873a6d3e
 var sqliteComputeFunctions = [...]string{}
 
 var sqliteElevatedFunctions = [...]string{

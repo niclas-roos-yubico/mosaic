@@ -298,39 +298,43 @@ By default, configured policies use `functionset.DefaultFunctions()`, which cont
 [core extension](https://duckdb.org/docs/current/core_extensions/overview)'s `Compute()` group. `Elevated()` requires
 explicit admission, and `All()` returns both groups. These Go helpers return fresh slices; the CLI accepts exact names only.
 
-The table records unique names reviewed against DuckDB 1.5.5. A name is elevated if any overload has elevated behavior.
+The table records reviewed function names for the DuckDB 2.0.1 engine. A name is elevated if any overload has elevated behavior.
+New catalog and I/O functions require explicit admission. The MotherDuck row retains the last reviewed proprietary snapshot.
 An empty row means the extension has no reviewed function-call names, not that it has no other capabilities.
 
 | Extension | Compute | Elevated | Classification and status |
 | --- | ---: | ---: | --- |
-| `Autocomplete` | 1 | 3 | Parser check; completion and parser controls are elevated. |
-| `Avro` | 0 | 1 | Reader only. |
-| `AWS` | 0 | 1 | Credential and provider operation. |
+| `Autocomplete` | 3 | 3 | Parser check; completion and parser controls are elevated. |
+| `Avro` | 0 | 3 | Reader only. |
+| `AWS` | 0 | 46 | Credential and provider operation. |
 | `Azure` | 0 | 0 | Filesystem integration with no reviewed function-call names. |
 | `Delta` | 2 | 9 | Local parser/test helpers; scans, metadata I/O, and writes are elevated. |
-| `DuckLake` | 1 | 21 | Local hash helper; catalog, scan, metadata, and mutation operations are elevated. |
-| `Encodings` | 0 | 0 | CSV codec integration with no reviewed function-call names. |
+| `DuckLake` | 1 | 22 | Local hash helper; catalog, scan, metadata, and mutation operations are elevated. |
+| `Encodings` | 0 | 1 | CSV codec integration and an opt-in codec inventory. |
 | `Excel` | 2 | 1 | Value conversion; the sheet reader is elevated. |
-| `FTS` | 1 | 2 | Text stemming; index creation and mutation are elevated. |
+| `FTS` | 4 | 3 | Text stemming; index creation and mutation are elevated. |
+| `Glue` | 0 | 14 | AWS Glue catalog and Hive scan operations. |
 | `HTTPFS` | 0 | 0 | Filesystem integration with no reviewed function-call names. |
-| `Iceberg` | 2 | 14 | Value helpers; scans, catalogs, metadata I/O, and writes are elevated. |
-| `ICU` | 179 | 7 | Deterministic collation and calendar computation; current-time names are elevated. |
+| `Iceberg` | 2 | 26 | Value helpers; scans, catalogs, metadata I/O, and writes are elevated. |
+| `ICU` | 326 | 7 | Deterministic collation and calendar computation; current-time names are elevated. |
 | `Inet` | 11 | 0 | IP value operations only. |
-| `JSON` | 33 | 9 | Value parsing and serialization; readers, SQL execution, and plan inspection are elevated. |
+| `JSON` | 43 | 14 | Value parsing and serialization; readers, SQL execution, and plan inspection are elevated. |
 | `Lance` | 0 | 12 | Source-pinned scans and metadata operations. |
+| `LegacyParser` | 0 | 0 | Parser extension. |
 | `MotherDuck` | 0 | 198 | Best-effort observed proprietary runtime snapshot; all names are elevated. |
-| `MySQL` | 0 | 5 | Connector and scanner operations. |
-| `ODBC` | 0 | 11 | Connector and scanner operations. |
-| `Parquet` | 2 | 9 | `VARIANT` conversion; file, metadata, bloom, and key operations are elevated. |
-| `Postgres` | 2 | 8 | Value helpers; connector and scanner operations are elevated. |
-| `Quack` | 3 | 9 | Protocol value helpers; remote and session operations are elevated. |
-| `Spatial` | 151 | 13 | Geometry computation; readers, index/catalog access, random generation, and resource-capable transforms are elevated. |
+| `MySQL` | 0 | 10 | Connector and scanner operations. |
+| `ODBC` | 0 | 12 | Connector and scanner operations. |
+| `Parquet` | 2 | 11 | `VARIANT` conversion; file, metadata, bloom, and key operations are elevated. |
+| `Postgres` | 2 | 7 | Value helpers; connector and scanner operations are elevated. |
+| `Quack` | 3 | 13 | Protocol value helpers; remote and session operations are elevated. |
+| `Sirius` | 0 | 2 | GPU execution and status. Linux-specific backend loading is deployment dependent. |
+| `Spatial` | 155 | 14 | Geometry computation; readers, index/catalog access, random generation, and resource-capable transforms are elevated. |
 | `SQLite` | 0 | 3 | Connector and scanner operations. |
 | `TPCDS` | 2 | 2 | Query and answer text; data generators are elevated. |
 | `TPCH` | 2 | 2 | Query and answer text; data generators are elevated. |
 | `UI` | 0 | 5 | HTTP server lifecycle, URL, and status operations. |
-| `UnityCatalog` | 0 | 4 | Attached-catalog and checkpoint operations; the generated registry is incomplete. |
-| `Vortex` | 0 | 2 | Readers verified against the pinned nested source revision. |
+| `UnityCatalog` | 0 | 6 | Attached-catalog and checkpoint operations; the generated registry is incomplete. |
+| `Vortex` | 0 | 3 | Readers verified against the pinned nested source revision. |
 | `VSS` | 0 | 5 | Index access and management operations. |
 
 These groups authorize names only; extension loading and file or network access are separate concerns. Function-policy
@@ -367,7 +371,7 @@ checks literal lists and every decoded string literal within a path expression, 
 such as `WHERE url = 'https://example.com'` remain unaffected. Ordinary local paths without a recognized marker remain
 usable; a local path string containing one of the markers is intentionally rejected.
 
-Matching is case-insensitive and rejects a literal if it contains any prefix reviewed against DuckDB 1.5.5's pinned
+Matching is case-insensitive and rejects a literal if it contains any prefix reviewed against DuckDB 2.0.1's pinned
 [HTTP](https://github.com/duckdb/duckdb-httpfs/blob/827222fb45a043a7a852d1f7aae46901492a3cda/src/httpfs.cpp#L808-L810),
 [S3-compatible](https://github.com/duckdb/duckdb-httpfs/blob/827222fb45a043a7a852d1f7aae46901492a3cda/src/s3fs.cpp#L843-L848),
 [Hugging Face](https://github.com/duckdb/duckdb-httpfs/blob/827222fb45a043a7a852d1f7aae46901492a3cda/src/include/hffs.hpp#L33-L35),
@@ -381,7 +385,7 @@ gs://    r2://     hf://  azure://  az://   abfs://  abfss://
 ```
 
 DuckDB's generated
-[extension-prefix map](https://github.com/duckdb/duckdb/blob/v1.5.5/src/include/duckdb/main/extension_entries.hpp#L1275-L1280)
+[extension-prefix map](https://github.com/duckdb/duckdb/blob/v2.0.1/src/include/duckdb/main/extension_entries.hpp)
 is a useful autoloading cross-check, but it is not exhaustive: the pinned Azure DFS filesystem also accepts `abfs://`.
 
 Trusted initialization can still load filesystem extensions and attach remote Iceberg or other catalogs before accepting

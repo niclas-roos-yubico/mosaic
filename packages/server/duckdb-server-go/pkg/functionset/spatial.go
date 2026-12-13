@@ -1,21 +1,24 @@
 package functionset
 
-// Source: https://github.com/duckdb/duckdb-spatial/tree/eb1e57c9d92c0f3f76eb03eaa52c315090f328cc
+// Source: https://github.com/duckdb/duckdb-spatial/tree/37bff11aea111375eca0acad7b37a7ac41896af9
 var spatialComputeFunctions = [...]string{
 	"st_affine",
 	"st_area",
 	"st_area_spheroid",
 	"st_asgeojson",
+	"st_asgrid",
 	"st_ashexwkb",
 	"st_asmvt",
 	"st_asmvtgeom",
 	"st_assvg",
+	"st_astext",
 	"st_azimuth",
 	"st_boundary",
 	"st_buffer",
 	"st_buildarea",
 	"st_centroid",
 	"st_closestpoint",
+	"st_clusterdbscan",
 	"st_collect",
 	"st_collectionextract",
 	"st_concavehull",
@@ -133,6 +136,7 @@ var spatialComputeFunctions = [...]string{
 	"st_simplifypreservetopology",
 	"st_snap",
 	"st_startpoint",
+	"st_subdivide",
 	"st_symdifference",
 	"st_tileenvelope",
 	"st_touches",
@@ -162,6 +166,7 @@ var spatialElevatedFunctions = [...]string{
 	"rtree_index_dump",
 	"rtree_index_scan",
 	"shapefile_meta",
+	"st_clusterkmeans",
 	"st_drivers",
 	"st_generatepoints",
 	"st_read",

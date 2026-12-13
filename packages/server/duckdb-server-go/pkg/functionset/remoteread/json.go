@@ -8,4 +8,5 @@ var jsonFunctions = map[string]PathArguments{
 	"read_ndjson":            positionalPath(0),
 	"read_ndjson_auto":       positionalPath(0),
 	"read_ndjson_objects":    positionalPath(0),
+	"read_single_json_file":  positionalPath(0),
 }

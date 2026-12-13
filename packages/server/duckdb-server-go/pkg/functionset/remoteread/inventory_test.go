@@ -16,6 +16,7 @@ var expectedFunctionNames = []string{
 	"__lance_scan",
 	"__lance_set_auto_cleanup",
 	"__lance_show_auto_cleanup",
+	"avro_metadata",
 	"copy_dir",
 	"delta_domain_metadata",
 	"delta_list_files",
@@ -24,10 +25,20 @@ var expectedFunctionNames = []string{
 	"glob",
 	"histogram",
 	"histogram_values",
+	"hive_scan",
 	"iceberg_column_stats",
+	"iceberg_files",
+	"iceberg_history",
+	"iceberg_manifests",
 	"iceberg_metadata",
+	"iceberg_partition_specs",
 	"iceberg_partition_stats",
+	"iceberg_partitions",
+	"iceberg_refs",
 	"iceberg_scan",
+	"iceberg_scan_plan",
+	"iceberg_scan_tasks",
+	"iceberg_schemas",
 	"iceberg_snapshots",
 	"lance_fts",
 	"lance_hybrid_search",
@@ -37,6 +48,7 @@ var expectedFunctionNames = []string{
 	"parquet_full_metadata",
 	"parquet_kv_metadata",
 	"parquet_metadata",
+	"parquet_page_index",
 	"parquet_scan",
 	"parquet_schema",
 	"query_table",
@@ -54,6 +66,10 @@ var expectedFunctionNames = []string{
 	"read_ndjson_objects",
 	"read_parquet",
 	"read_postgres_binary",
+	"read_single_avro_file",
+	"read_single_csv_file",
+	"read_single_json_file",
+	"read_single_parquet_file",
 	"read_text",
 	"read_vortex",
 	"read_xlsx",
@@ -98,6 +114,8 @@ func TestPathArguments(t *testing.T) {
 			want = positionalPath(2)
 		case "histogram", "histogram_values":
 			want = positionalPath(0, "source")
+		case "hive_scan":
+			want = positionalPath(0, "partitions")
 		case "st_read":
 			want = positionalPath(0, "sibling_files")
 		}

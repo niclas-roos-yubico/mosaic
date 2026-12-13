@@ -1,6 +1,6 @@
 package functionset
 
-// These inventories match DuckDB 1.5.5 at d8cdaa33fda8df955cc76ef58a280f68f4cd43fa.
+// These inventories match DuckDB 2.0.1 at 8d78114e90a53823803660bf821f6073ac87da8c.
 var jsonComputeFunctions = [...]string{
 	"->>",
 	"array_to_json",
@@ -10,6 +10,7 @@ var jsonComputeFunctions = [...]string{
 	"json_array",
 	"json_array_length",
 	"json_contains",
+	"json_deep_merge",
 	"json_deserialize_sql",
 	"json_each",
 	"json_exists",
@@ -20,12 +21,19 @@ var jsonComputeFunctions = [...]string{
 	"json_group_array",
 	"json_group_object",
 	"json_group_structure",
+	"json_insert",
 	"json_keys",
 	"json_merge_patch",
+	"json_merge_patch_diff",
+	"json_normalize",
 	"json_object",
 	"json_pretty",
 	"json_quote",
+	"json_remove",
+	"json_replace",
 	"json_serialize_sql",
+	"json_set",
+	"json_strip_nulls",
 	"json_structure",
 	"json_transform",
 	"json_transform_strict",
@@ -34,10 +42,16 @@ var jsonComputeFunctions = [...]string{
 	"json_valid",
 	"json_value",
 	"row_to_json",
+	"st_asgeojson",
+	"st_geomfromgeojson",
 	"to_json",
 }
 
 var jsonElevatedFunctions = [...]string{
+	"__internal_json_copy_to_geojson",
+	"__internal_json_copy_to_json",
+	"json_copy_strftime_if_date",
+	"json_copy_strftime_if_timestamp",
 	"json_execute_serialized_sql",
 	"json_serialize_plan",
 	"read_json",
@@ -47,4 +61,5 @@ var jsonElevatedFunctions = [...]string{
 	"read_ndjson",
 	"read_ndjson_auto",
 	"read_ndjson_objects",
+	"read_single_json_file",
 }

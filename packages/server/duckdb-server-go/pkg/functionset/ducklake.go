@@ -1,6 +1,6 @@
 package functionset
 
-// Source: https://github.com/duckdb/ducklake/tree/d8a1881e22516ea3d186d73e83c65fe5bd1a1dc4
+// Source: https://github.com/duckdb/ducklake/tree/08089b16dc8a18ce04abb6efd87e25cb4d64803a
 var duckLakeComputeFunctions = [...]string{
 	"murmur3_32",
 }
@@ -27,4 +27,5 @@ var duckLakeElevatedFunctions = [...]string{
 	"ducklake_table_deletions",
 	"ducklake_table_info",
 	"ducklake_table_insertions",
+	"ducklake_unreadable_macro_default",
 }

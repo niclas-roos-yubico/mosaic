@@ -1,11 +1,12 @@
 package functionset
 
-// Source: https://github.com/duckdb/odbc-scanner/tree/274a3307341dcafd62471c09b45c5d858d6c95cc
+// Source: https://github.com/duckdb/odbc-scanner/tree/ef4382fbfcb238e3012373384ae4e1953f3736a3
 var odbcComputeFunctions = [...]string{}
 
 var odbcElevatedFunctions = [...]string{
 	"odbc_begin_transaction",
 	"odbc_bind_params",
+	"odbc_cancel_query",
 	"odbc_close",
 	"odbc_commit",
 	"odbc_connect",

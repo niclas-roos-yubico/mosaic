@@ -1,6 +1,6 @@
 package functionset
 
-// Source: https://github.com/duckdb/duckdb-excel/tree/f4c72b5ef04a03b3a78a95b5a2ee94ba93e3178d
+// Source: https://github.com/duckdb/duckdb-excel/tree/81bb84b115b97cc4edec4827714cac80da0127e1
 var excelComputeFunctions = [...]string{
 	"excel_text",
 	"text",

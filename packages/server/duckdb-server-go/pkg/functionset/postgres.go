@@ -1,18 +1,17 @@
 package functionset
 
-// Source: https://github.com/duckdb/duckdb-postgres/tree/41223e51559cd581f1c06e170b71c71df25bbaac
+// Source: https://github.com/duckdb/duckdb-postgres/tree/8b9d0bbe8de4c57fb90d9e2530f9ce39f8c4baf3
 var postgresComputeFunctions = [...]string{
 	"postgres_hstore_get",
 	"postgres_hstore_to_json",
 }
 
 var postgresElevatedFunctions = [...]string{
-	"pg_clear_cache",
-	"postgres_attach",
+	"postgres_clear_cache",
+	"postgres_close_pinned_connection",
 	"postgres_configure_pool",
 	"postgres_execute",
+	"postgres_pin_connection",
 	"postgres_query",
-	"postgres_scan",
-	"postgres_scan_pushdown",
 	"read_postgres_binary",
 }

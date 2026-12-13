@@ -1,6 +1,6 @@
 package functionset
 
-// Source: https://github.com/duckdb/duckdb-delta/tree/45c40878601b54b4188b09e08732fe0d576ad222
+// Source: https://github.com/duckdb/duckdb-delta/tree/f41762b37b0e14f742a46f58ba59c2e656e08812
 var deltaComputeFunctions = [...]string{
 	"get_delta_test_expression",
 	"parse_delta_filter_logline",

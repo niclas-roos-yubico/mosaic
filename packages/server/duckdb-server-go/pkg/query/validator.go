@@ -104,6 +104,7 @@ func validateParsedAST(m map[string]any, validators ...Validator) error {
 	}
 
 	// Extract all schema references, including tables without an explicit schema reference, from the AST
+	validators = append(validators, &readOnlyNodeValidator{}) // FORK[read-only-query-nodes]: every parsed query must be read-only on DuckDB 2
 	for _, stmt := range statements {
 		stmtMap, ok := stmt.(map[string]any)
 		if !ok {

@@ -78,10 +78,11 @@ func TestBuiltinFunctionInventories(t *testing.T) {
 
 func TestDefaultFunctionsMatchDuckDBCatalog(t *testing.T) {
 	type catalogEntry struct {
-		functionType string
-		internal     bool
-		sideEffects  sql.NullBool
-		stability    sql.NullString
+		functionType     string
+		internal         bool
+		sideEffects      sql.NullBool
+		stability        sql.NullString
+		calendarOverload bool
 	}
 
 	connector, err := duckdb.NewConnector(":memory:", nil)
@@ -98,7 +99,9 @@ func TestDefaultFunctionsMatchDuckDBCatalog(t *testing.T) {
 			function_type,
 			internal,
 			has_side_effects,
-			stability
+			stability,
+			(list_contains(parameter_types, 'TIMESTAMP WITH TIME ZONE') OR list_contains(parameter_types, 'TIMESTAMPTZ_NS') OR list_contains(parameter_types, 'TIME WITH TIME ZONE')
+			 OR (function_name = 'timezone' AND parameter_types IN (['VARCHAR', 'DATE'], ['VARCHAR', 'TIMESTAMP'], ['VARCHAR', 'TIMESTAMP_NS'])))
 		FROM duckdb_functions()
 	`)
 	require.NoError(t, err)
@@ -114,24 +117,25 @@ func TestDefaultFunctionsMatchDuckDBCatalog(t *testing.T) {
 			&entry.internal,
 			&entry.sideEffects,
 			&entry.stability,
+			&entry.calendarOverload,
 		))
 		catalog[name] = append(catalog[name], entry)
 	}
 	require.NoError(t, rows.Err())
 
 	macros := map[string]struct{}{
-		"array_append":               {},
-		"array_pop_back":             {},
-		"array_pop_front":            {},
-		"array_prepend":              {},
-		"array_push_back":            {},
-		"array_push_front":           {},
-		"array_reverse":              {},
-		"array_to_string":            {},
-		"date_add":                   {},
-		"days_in_month":              {},
-		"fdiv":                       {},
-		"fmod":                       {},
+		"array_append":     {},
+		"array_pop_back":   {},
+		"array_pop_front":  {},
+		"array_prepend":    {},
+		"array_push_back":  {},
+		"array_push_front": {},
+		"array_reverse":    {},
+		"array_to_string":  {},
+		"date_add":         {},
+		"days_in_month":    {},
+		"fdiv":             {},
+
 		"generate_subscripts":        {},
 		"geomean":                    {},
 		"geometric_mean":             {},
@@ -177,13 +181,14 @@ func TestDefaultFunctionsMatchDuckDBCatalog(t *testing.T) {
 		"md5_number_upper":           {},
 		"nullif":                     {},
 		"regexp_split_to_table":      {},
-		"round_even":                 {},
-		"roundbankers":               {},
-		"split_part":                 {},
-		"wavg":                       {},
-		"weighted_avg":               {},
+
+		"split_part":   {},
+		"wavg":         {},
+		"weighted_avg": {},
 	}
 	excludedMacros := map[string]struct{}{
+		"assert_true": {}, "if": {}, "json_copy_strftime_if_date": {}, "json_copy_strftime_if_timestamp": {},
+		"map_type_id_to_pg_oid": {}, "variant_group_array": {},
 		"ago":                                {},
 		"array_to_string_comma_default":      {},
 		"col_description":                    {},
@@ -250,6 +255,52 @@ func TestDefaultFunctionsMatchDuckDBCatalog(t *testing.T) {
 	for _, name := range BuiltinTableGenerators() {
 		tableGenerators[name] = struct{}{}
 	}
+	// The v2 ICU overloads use the session time zone and calendar with explicit temporal inputs.
+	calendarFunctions := map[string]bool{
+		"+":               true,
+		"-":               true,
+		"century":         true,
+		"date_diff":       true,
+		"date_part":       true,
+		"date_sub":        true,
+		"date_trunc":      true,
+		"datediff":        true,
+		"datepart":        true,
+		"datesub":         true,
+		"datetrunc":       true,
+		"day":             true,
+		"dayname":         true,
+		"dayofmonth":      true,
+		"dayofweek":       true,
+		"dayofyear":       true,
+		"decade":          true,
+		"era":             true,
+		"generate_series": true,
+		"hour":            true,
+		"isodow":          true,
+		"isoyear":         true,
+		"julian":          true,
+		"last_day":        true,
+		"microsecond":     true,
+		"millennium":      true,
+		"millisecond":     true,
+		"minute":          true,
+		"month":           true,
+		"monthname":       true,
+		"quarter":         true,
+		"range":           true,
+		"second":          true,
+		"strftime":        true,
+		"time_bucket":     true,
+		"timezone":        true,
+		"timezone_hour":   true,
+		"timezone_minute": true,
+		"week":            true,
+		"weekday":         true,
+		"weekofyear":      true,
+		"year":            true,
+		"yearweek":        true,
+	}
 	catalogExemptions := map[string]struct{}{
 		"!__postfix": {},
 	}
@@ -268,9 +319,13 @@ func TestDefaultFunctionsMatchDuckDBCatalog(t *testing.T) {
 			assert.True(t, entry.internal, "default function %q is not internal", name)
 
 			switch entry.functionType {
+			case "window":
+				assert.Contains(t, BuiltinWindows(), name)
+				assert.True(t, entry.stability.Valid && entry.stability.String == "CONSISTENT", name)
+				assert.False(t, entry.sideEffects.Bool, name)
 			case "aggregate", "scalar":
 				assert.True(t, entry.sideEffects.Valid && !entry.sideEffects.Bool, "default function %q has side effects", name)
-				assert.True(t, entry.stability.Valid && entry.stability.String == "CONSISTENT", "default function %q is not consistent", name)
+				assert.True(t, entry.stability.Valid && (entry.stability.String == "CONSISTENT" || (entry.stability.String == "CONSISTENT_WITHIN_QUERY" && calendarFunctions[name] && entry.calendarOverload)), "default function %q is not consistent", name)
 			case "macro":
 				_, allowed := macros[name]
 				assert.True(t, allowed, "default function %q is an unreviewed macro", name)

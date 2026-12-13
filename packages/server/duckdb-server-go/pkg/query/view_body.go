@@ -336,27 +336,10 @@ func (v *mirrorRootValidator) CheckNode(node map[string]any, _ []string) {
 	if !ok {
 		return // not a file reader; the body's function allowlist decides whether it may be called at all
 	}
-	children, ok := function["children"].([]any)
-	if !ok {
-		return // no arguments to check
-	}
-
-	positional := 0
-	for _, child := range children {
-		argument, ok := child.(map[string]any)
-		if !ok {
-			continue
-		}
-		if name, named := argument["alias"].(string); named && name != "" {
-			if slices.Contains(pathArguments.Named, strings.ToLower(name)) {
-				v.checkPath(argument, functionName)
-			}
-			continue
-		}
-		if slices.Contains(pathArguments.Positional, positional) {
-			v.checkPath(argument, functionName)
-		}
-		positional++
+	if err := visitPathArguments(function, pathArguments, func(argument map[string]any) {
+		v.checkPath(argument, functionName)
+	}); err != nil {
+		v.errs = append(v.errs, err)
 	}
 }
 
@@ -386,18 +369,15 @@ func constantStringLiteral(expression map[string]any) (string, bool) {
 	if expression["class"] != "CONSTANT" {
 		return "", false
 	}
-	value, ok := expression["value"].(map[string]any)
-	if !ok {
-		return "", false
+	if literal, present := expression["literal"]; present {
+		data, _ := literal.(map[string]any)
+		text, ok := data["text"].(string)
+		return text, ok && data["kind"] == "STRING" && text != ""
 	}
-	if isNull, _ := value["is_null"].(bool); isNull {
-		return "", false
-	}
-	literal, ok := value["value"].(string)
-	if !ok || literal == "" {
-		return "", false
-	}
-	return literal, true
+	// DuckDB 2 writes the older shape when storage_compatibility_version is set to 1.x.
+	value, _ := expression["value"].(map[string]any)
+	text, ok := value["value"].(string)
+	return text, ok && value["is_null"] != true && text != ""
 }
 
 // viewBodyFromStoredSQL returns the SELECT half of a stored view definition.

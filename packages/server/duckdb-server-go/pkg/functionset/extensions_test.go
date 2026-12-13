@@ -19,18 +19,21 @@ func TestCoreExtensions(t *testing.T) {
 		Encodings,
 		Excel,
 		FTS,
+		Glue,
 		HTTPFS,
 		Iceberg,
 		ICU,
 		Inet,
 		JSON,
 		Lance,
+		LegacyParser,
 		MotherDuck,
 		MySQL,
 		ODBC,
 		Parquet,
 		Postgres,
 		Quack,
+		Sirius,
 		Spatial,
 		SQLite,
 		TPCDS,
@@ -54,7 +57,7 @@ func TestCoreExtensions(t *testing.T) {
 }
 
 func TestEmptyExtensionFunctionInventories(t *testing.T) {
-	for _, extension := range []ExtensionFunctions{Azure, Encodings, HTTPFS} {
+	for _, extension := range []ExtensionFunctions{Azure, HTTPFS, LegacyParser} {
 		assert.NotNil(t, extension.Compute(), string(extension))
 		assert.Empty(t, extension.Compute(), string(extension))
 		assert.NotNil(t, extension.Elevated(), string(extension))
@@ -76,8 +79,8 @@ func TestExtensionFunctionInventories(t *testing.T) {
 		{
 			name:             "spatial",
 			extension:        Spatial,
-			computeCount:     151,
-			elevatedCount:    13,
+			computeCount:     155,
+			elevatedCount:    14,
 			computeContains:  []string{"st_asgeojson", "st_centroid", "st_x", "st_y"},
 			elevatedContains: []string{"rtree_index_scan", "st_generatepoints", "st_read", "st_transform"},
 		},
@@ -85,7 +88,7 @@ func TestExtensionFunctionInventories(t *testing.T) {
 			name:             "parquet",
 			extension:        Parquet,
 			computeCount:     2,
-			elevatedCount:    9,
+			elevatedCount:    11,
 			computeContains:  []string{"variant_bytes_to_variant", "variant_to_parquet_variant"},
 			elevatedContains: []string{"add_parquet_key", "parquet_metadata", "parquet_scan", "read_parquet"},
 		},

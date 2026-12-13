@@ -9,7 +9,7 @@ import (
 	"github.com/niclas-roos-yubico/mosaic/packages/server/duckdb-server-go/pkg/functionset/remoteread"
 )
 
-// Sources are the DuckDB 1.5.5-pinned filesystem handlers listed in ../functionset/remoteread/README.md.
+// Sources are the DuckDB 2.0.1-pinned filesystem handlers listed in ../functionset/remoteread/README.md.
 var remoteURIPrefixes = [...]string{
 	"http://",
 	"https://",
@@ -103,30 +103,7 @@ func (v *remoteURILiteralValidator) checkTableFunction(node map[string]any) {
 		return
 	}
 
-	children, ok := function["children"].([]any)
-	if !ok {
-		return
-	}
-
-	positional := 0
-	for _, child := range children {
-		argument, ok := child.(map[string]any)
-		if !ok {
-			continue
-		}
-
-		if name, named := argument["alias"].(string); named && name != "" {
-			if slices.Contains(pathArguments.Named, strings.ToLower(name)) {
-				v.checkPathExpression(argument, functionName)
-			}
-			continue
-		}
-
-		if slices.Contains(pathArguments.Positional, positional) {
-			v.checkPathExpression(argument, functionName)
-		}
-		positional++
-	}
+	v.checkReaderArguments(function, pathArguments, functionName) // FORK[reader-path-arguments]: decode both supported parser formats
 }
 
 func (v *remoteURILiteralValidator) checkPathExpression(expression map[string]any, functionName string) {
@@ -134,11 +111,7 @@ func (v *remoteURILiteralValidator) checkPathExpression(expression map[string]an
 		if node["class"] != "CONSTANT" {
 			return
 		}
-		value, ok := node["value"].(map[string]any)
-		if !ok {
-			return
-		}
-		literal, ok := value["value"].(string)
+		literal, ok := constantStringLiteral(node) // FORK[reader-string-literal]: decode both literal formats
 		if !ok {
 			return
 		}

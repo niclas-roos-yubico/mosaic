@@ -1,10 +1,11 @@
 package functionset
 
-// DuckDB pins https://github.com/vortex-data/duckdb-vortex/tree/2a008b1734d563f46a1ff0af3a758f4fd844ea91,
-// whose lockfile pins https://github.com/vortex-data/vortex/tree/b68abbb68427ed545dbd18ee3b383f78d9c34d43/vortex-duckdb.
+// DuckDB pins https://github.com/vortex-data/duckdb-vortex/tree/89091fc7dfa8b5e924b2596be65e2a91d6778ef5,
+// whose lockfile pins https://github.com/vortex-data/vortex/tree/345b6d9c0aaa17c55cc38d831f6e76dc566cd1af/vortex-duckdb.
 var vortexComputeFunctions = [...]string{}
 
 var vortexElevatedFunctions = [...]string{
 	"read_vortex",
 	"vortex_scan",
+	"vortex_version",
 }

@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// These names were reviewed against DuckDB 1.5.5 and must be reviewed again when DuckDB is upgraded.
+// These names were reviewed against DuckDB 2.0.1 and must be reviewed again when DuckDB is upgraded.
 var builtinOperators = [...]string{
 	"!__postfix",
 	"!~~",

@@ -5,7 +5,6 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -184,26 +183,10 @@ func (v *relationPrefixValidator) CheckNode(node map[string]any, _ []string) {
 		v.errs = append(v.errs, fmt.Errorf("%w: read_parquet is not registered as a path reader", ErrAccessDenied))
 		return
 	}
-	children, ok := function["children"].([]any)
-	if !ok {
-		return
-	}
-	positional := 0
-	for _, child := range children {
-		argument, ok := child.(map[string]any)
-		if !ok {
-			continue
-		}
-		if alias, named := argument["alias"].(string); named && alias != "" {
-			if slices.Contains(pathArguments.Named, strings.ToLower(alias)) {
-				v.checkPath(argument, name)
-			}
-			continue
-		}
-		if slices.Contains(pathArguments.Positional, positional) {
-			v.checkPath(argument, name)
-		}
-		positional++
+	if err := visitPathArguments(function, pathArguments, func(argument map[string]any) {
+		v.checkPath(argument, name)
+	}); err != nil {
+		v.errs = append(v.errs, err)
 	}
 }
 

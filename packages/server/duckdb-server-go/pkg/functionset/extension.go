@@ -3,7 +3,7 @@ package functionset
 // ExtensionFunctions identifies a reviewed DuckDB core-extension function inventory.
 type ExtensionFunctions string
 
-// Reviewed core extensions in DuckDB 1.5.5.
+// Reviewed core extensions in DuckDB 2.0.1.
 const (
 	Autocomplete ExtensionFunctions = "autocomplete"
 	Avro         ExtensionFunctions = "avro"
@@ -14,18 +14,21 @@ const (
 	Encodings    ExtensionFunctions = "encodings"
 	Excel        ExtensionFunctions = "excel"
 	FTS          ExtensionFunctions = "fts"
+	Glue         ExtensionFunctions = "glue"
 	HTTPFS       ExtensionFunctions = "httpfs"
 	Iceberg      ExtensionFunctions = "iceberg"
 	ICU          ExtensionFunctions = "icu"
 	Inet         ExtensionFunctions = "inet"
 	JSON         ExtensionFunctions = "json"
 	Lance        ExtensionFunctions = "lance"
+	LegacyParser ExtensionFunctions = "legacy_parser"
 	MotherDuck   ExtensionFunctions = "motherduck"
 	MySQL        ExtensionFunctions = "mysql"
 	ODBC         ExtensionFunctions = "odbc"
 	Parquet      ExtensionFunctions = "parquet"
 	Postgres     ExtensionFunctions = "postgres"
 	Quack        ExtensionFunctions = "quack"
+	Sirius       ExtensionFunctions = "sirius"
 	Spatial      ExtensionFunctions = "spatial"
 	SQLite       ExtensionFunctions = "sqlite"
 	TPCDS        ExtensionFunctions = "tpcds"
@@ -51,18 +54,21 @@ var coreExtensions = [...]ExtensionFunctions{
 	Encodings,
 	Excel,
 	FTS,
+	Glue,
 	HTTPFS,
 	Iceberg,
 	ICU,
 	Inet,
 	JSON,
 	Lance,
+	LegacyParser,
 	MotherDuck,
 	MySQL,
 	ODBC,
 	Parquet,
 	Postgres,
 	Quack,
+	Sirius,
 	Spatial,
 	SQLite,
 	TPCDS,
@@ -110,6 +116,7 @@ var extensionFunctionInventories = map[ExtensionFunctions]extensionFunctionInven
 		compute:  ftsComputeFunctions[:],
 		elevated: ftsElevatedFunctions[:],
 	},
+	Glue: {compute: glueComputeFunctions[:], elevated: glueElevatedFunctions[:]},
 	HTTPFS: {
 		compute:  httpfsComputeFunctions[:],
 		elevated: httpfsElevatedFunctions[:],
@@ -134,6 +141,7 @@ var extensionFunctionInventories = map[ExtensionFunctions]extensionFunctionInven
 		compute:  lanceComputeFunctions[:],
 		elevated: lanceElevatedFunctions[:],
 	},
+	LegacyParser: {compute: legacyParserComputeFunctions[:], elevated: legacyParserElevatedFunctions[:]},
 	MotherDuck: {
 		compute:  motherDuckComputeFunctions[:],
 		elevated: motherDuckElevatedFunctions[:],
@@ -158,6 +166,7 @@ var extensionFunctionInventories = map[ExtensionFunctions]extensionFunctionInven
 		compute:  quackComputeFunctions[:],
 		elevated: quackElevatedFunctions[:],
 	},
+	Sirius: {compute: siriusComputeFunctions[:], elevated: siriusElevatedFunctions[:]},
 	Spatial: {
 		compute:  spatialComputeFunctions[:],
 		elevated: spatialElevatedFunctions[:],

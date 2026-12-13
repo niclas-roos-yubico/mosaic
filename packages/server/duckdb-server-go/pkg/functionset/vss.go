@@ -1,6 +1,6 @@
 package functionset
 
-// Source: https://github.com/duckdb/duckdb-vss/tree/b833341c8737fd3f3558c7720cc575ae8fc82598
+// Source: https://github.com/duckdb/duckdb-vss/tree/3685131eacaf0d467d430be5c4e5e7d1d483437a
 var vssComputeFunctions = [...]string{}
 
 var vssElevatedFunctions = [...]string{

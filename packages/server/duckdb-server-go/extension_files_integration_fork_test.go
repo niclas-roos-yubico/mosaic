@@ -19,20 +19,25 @@ import (
 // point of --load-extension-file is that the deployed pod has no network.
 func bakedArtifacts(t *testing.T) (httpfs, quack string) {
 	t.Helper()
+	if dir := os.Getenv("BQSYNC_EXTENSION_DIR"); dir != "" {
+		return filepath.Join(dir, "httpfs.duckdb_extension"), filepath.Join(dir, "quack.duckdb_extension")
+	}
+	db, err := sql.Open("duckdb", "")
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, db.Close()) })
+	var version, platform string
+	require.NoError(t, db.QueryRow("SELECT version(), platform FROM pragma_platform()").Scan(&version, &platform))
 	home, err := os.UserHomeDir()
 	require.NoError(t, err)
-
-	matches, err := filepath.Glob(filepath.Join(home, ".duckdb", "extensions", "v*", "*", "quack.duckdb_extension"))
-	require.NoError(t, err)
-	if len(matches) == 0 {
-		t.Skip("no locally installed quack.duckdb_extension; skipping real-load test")
+	dir := filepath.Join(home, ".duckdb", "extensions", version, platform)
+	for _, name := range []string{"httpfs", "quack"} {
+		if _, err := os.Stat(filepath.Join(dir, name+".duckdb_extension")); os.IsNotExist(err) {
+			t.Skipf("no installed %s for %s/%s", name, version, platform)
+		} else {
+			require.NoError(t, err)
+		}
 	}
-	dir := filepath.Dir(matches[0])
-	httpfs = filepath.Join(dir, "httpfs.duckdb_extension")
-	if _, err := os.Stat(httpfs); err != nil {
-		t.Skip("no locally installed httpfs.duckdb_extension; skipping real-load test")
-	}
-	return httpfs, matches[0]
+	return filepath.Join(dir, "httpfs.duckdb_extension"), filepath.Join(dir, "quack.duckdb_extension")
 }
 
 // The end-to-end claim F1 exists to establish: a signed artifact loads from an absolute path, with

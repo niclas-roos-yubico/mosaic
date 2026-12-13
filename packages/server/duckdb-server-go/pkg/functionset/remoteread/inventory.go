@@ -25,6 +25,7 @@ var inventoryGroups = [...]inventoryGroup{
 	{name: "delta", functions: deltaFunctions},
 	{name: "ducklake", functions: duckLakeFunctions},
 	{name: "excel", functions: excelFunctions},
+	{name: "glue", functions: glueFunctions},
 	{name: "iceberg", functions: icebergFunctions},
 	{name: "json", functions: jsonFunctions},
 	{name: "lance", functions: lanceFunctions},
